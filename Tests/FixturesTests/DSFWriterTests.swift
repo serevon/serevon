@@ -26,7 +26,31 @@ private func u32(_ d: Data, _ o: Int) -> Int { (0..<4).reduce(0) { $0 | Int(d[o 
         for i in 0..<8 { #expect(d[92 + i] == UInt8(truncatingIfNeeded: w)); w >>= 8 }
     }
 
+    @Test func twoBlocksChannelsAndZeroPadding() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("serevon-\(UUID().uuidString).dsf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        try writeDSF(dsd64Pattern: 9, channels: 2, seconds: 0.012, to: url)
+        let d = try Data(contentsOf: url)
+        let samples = u32(d, 64)
+        #expect(samples == 33868 && samples % 8 == 4)  // 4234 valid bytes, two blocks, partial last byte
+        func stream(_ seed: UInt64, _ n: Int) -> [UInt8] {
+            var g = SplitMix64(seed: seed)
+            return (0..<n).flatMap { _ in var w = g.next(); return (0..<8).map { _ in defer { w >>= 8 }; return UInt8(truncatingIfNeeded: w) } }
+        }
+        let c0 = stream(9, 600), c1 = stream(10, 600)
+        #expect(Array(d[(92 + 4096)..<(92 + 4096 + 16)]) == Array(c1[0..<16]))
+        #expect(Array(d[(92 + 8192)..<(92 + 8192 + 16)]) == Array(c0[4096..<4112]))
+        let last = 92 + 8192 + 137
+        #expect(d[last] == c0[4233] & 0x0F)
+        #expect(d[(last + 1)..<(92 + 8192 + 4096)].allSatisfy { $0 == 0 })
+        let last1 = 92 + 3 * 4096 + 137
+        #expect(d[last1] == c1[4233] & 0x0F)
+        #expect(d[(last1 + 1)..<(92 + 4 * 4096)].allSatisfy { $0 == 0 })
+    }
+
     @Test func rejectsInvalidInput() {
+        let u = FileManager.default.temporaryDirectory.appendingPathComponent("bad3.dsf")
+        #expect(throws: FixturesError.self) { try writeDSF(dsd64Pattern: 1, channels: 3, seconds: 1, to: u) }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("bad.dsf")
         #expect(throws: FixturesError.self) { try writeDSF(dsd64Pattern: 1, channels: 0, seconds: 1, to: url) }
         #expect(throws: FixturesError.self) { try writeDSF(dsd64Pattern: 1, channels: 2, seconds: 0, to: url) }

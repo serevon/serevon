@@ -45,18 +45,38 @@ private func u32(_ d: Data, _ o: Int) -> Int { u16(d, o) | u16(d, o + 2) << 16 }
             switch fmt {
             case .float32:
                 let (f, n) = try read(url, .pcmFormatFloat32)
+                #expect(n == 480)
                 for c in 0..<2 { #expect((0..<n).allSatisfy { f.floatChannelData![c][$0] == Float(sig[c][$0]) }) }
             case .int16:
                 let (f, n) = try read(url, .pcmFormatInt16)
+                #expect(n == 480)
                 for c in 0..<2 { #expect((0..<n).allSatisfy { Int(f.int16ChannelData![c][$0]) == q(sig[c][$0], 16) }) }
             case .int24:
                 let (f, n) = try read(url, .pcmFormatInt32)
+                #expect(n == 480)
                 for c in 0..<2 { #expect((0..<n).allSatisfy { Int(f.int32ChannelData![c][$0]) >> 8 == q(sig[c][$0], 24) }) }
             case .int32:
                 let (f, n) = try read(url, .pcmFormatInt32)
+                #expect(n == 480)
                 for c in 0..<2 { #expect((0..<n).allSatisfy { Int(f.int32ChannelData![c][$0]) == q(sig[c][$0], 32) }) }
             }
         }
+    }
+
+    @Test func oddDataSizeIsPadded() throws {
+        let url = tmp("odd.wav"); defer { try? FileManager.default.removeItem(at: url) }
+        try writeWAV([[0.5]], sampleRate: 48000, format: .int24, to: url)
+        let d = try Data(contentsOf: url)
+        #expect(d.count == 72)  // 68 header + 3 data + 1 pad
+        #expect(u32(d, 64) == 3 && u32(d, 4) == d.count - 8 && d.last == 0)
+    }
+
+    @Test func quantizationByteLiterals() throws {
+        let url = tmp("lit.wav"); defer { try? FileManager.default.removeItem(at: url) }
+        try writeWAV([[1.0, -1.0, 0.5, -0.5]], sampleRate: 48000, format: .int16, to: url)
+        #expect(Array(try Data(contentsOf: url).suffix(8)) == [0xFF, 0x7F, 0x00, 0x80, 0x00, 0x40, 0x00, 0xC0])
+        try writeWAV([[1.0, -1.0, 0.5, -0.5]], sampleRate: 48000, format: .int24, to: url)
+        #expect(Array(try Data(contentsOf: url).suffix(12)) == [0xFF, 0xFF, 0x7F, 0x00, 0x00, 0x80, 0x00, 0x00, 0x40, 0x00, 0x00, 0xC0])
     }
 
     @Test func opensSixChannel24Bit() throws {
