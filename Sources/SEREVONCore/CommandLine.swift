@@ -1,9 +1,13 @@
 import AppKit
+import Playback
 
 public enum SerevonApp {
     /// Text to print for a non-GUI invocation, or nil when the app should open.
     static func output(for arguments: [String]) -> String? {
-        arguments.dropFirst().contains("--version") ? "SEREVON \(AppVersion.current)" : nil
+        let flags = arguments.dropFirst()
+        if flags.contains("--version") { return "SEREVON \(AppVersion.current)" }
+        if flags.contains("--formats") { return PlaybackModule.supportedPathExtensions.sorted().joined(separator: "\n") }
+        return nil
     }
 
     @MainActor

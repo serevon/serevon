@@ -12,6 +12,12 @@ import Testing
     #expect(SerevonApp.output(for: ["--version"]) == nil)  // argv[0] never counts
 }
 
+@Test func formatsFlagListsSortedExtensions() throws {
+    let lines = try #require(SerevonApp.output(for: ["x", "--formats"])).split(separator: "\n").map(String.init)
+    #expect(lines == lines.sorted() && lines.contains("flac") && lines.contains("dsf"))
+    #expect(SerevonApp.output(for: ["--formats"]) == nil)
+}
+
 private func bundle(id: String) throws -> Bundle {
     let dir = FileManager.default.temporaryDirectory
         .appendingPathComponent(UUID().uuidString).appendingPathComponent("X.bundle/Contents")

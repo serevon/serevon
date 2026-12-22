@@ -20,7 +20,22 @@ check "bundle identifier" "$(plist CFBundleIdentifier)" "io.github.serevon.SEREV
 check "minimum system version" "$(plist LSMinimumSystemVersion)" "14.0"
 check "short version matches VERSION" "$(plist CFBundleShortVersionString)" "$(cat VERSION)"
 check "music usage description set" "$([ -n "$(plist NSAppleMusicUsageDescription)" ] && echo yes)" "yes"
-check "codesign verifies" "$(codesign --verify --deep --strict "$app" 2>&1 && echo yes)" "yes"
-check "--version output" "$("$app/Contents/MacOS/SEREVON" --version)" "SEREVON 0.1.0-dev"
+check "codesign verifies" "$(codesign --verify --deep --strict "$app" >/dev/null 2>&1 && echo yes)" "yes"
+check "--version output" "$("$app/Contents/MacOS/SEREVON" --version)" "SEREVON $(cat VERSION)"
+formats=$("$app/Contents/MacOS/SEREVON" --formats)
+check "--formats lists flac and dsf" "$(echo "$formats" | grep -cx -e flac -e dsf)" "2"
+
+# Every embedded binary is universal.
+bad=0
+for fw in "$app"/Contents/Frameworks/*.framework; do
+  [ -e "$fw" ] || continue
+  archs=$(lipo -archs "$fw/Versions/A/$(basename "$fw" .framework)")
+  case "$archs" in *arm64*x86_64*|*x86_64*arm64*) ;; *) echo "not universal: $fw ($archs)"; bad=1 ;; esac
+done
+check "embedded frameworks universal" "$bad" "0"
+
+# The app links nothing outside the system, @rpath or @executable_path.
+outside=$(otool -L "$app/Contents/MacOS/SEREVON" | awk '/^\t/ {print $1}' | grep -v -e '^/usr/lib/' -e '^/System/' -e '^@rpath/' -e '^@executable_path/' || true)
+check "links only system and bundled libraries" "$outside" ""
 
 [ "$fails" -eq 0 ] && echo "bundle ok" || { echo "$fails failed"; exit 1; }
