@@ -11,7 +11,7 @@ app=build/SEREVON.app
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
 
-# One build per arch: a multi-arch swift build needs Xcode. Both land in the same bin path, so copy each out at once.
+# One build per arch: a multi-arch swift build needs Xcode. The build systems differ in where each arch lands (swiftbuild shares one bin path), so copy each binary out at once.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 # Minimum OS is 14, so skip the back-deployment shims; the CLT ships them arm64-only and x86_64 would not link.

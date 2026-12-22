@@ -121,6 +121,20 @@ _Avoid_: lossless output, audiophile mode
 The listener-facing account of every step between the file and the output device, and whether each step changes the samples.
 _Avoid_: audio chain, pipeline
 
+## Test data
+
+**Fixture**:
+A generated or checked-in input for a test, such as a test audio file or a synthetic library.
+_Avoid_: mock data, sample
+
+**Corpus**:
+The set of generated test audio files, one per v1 format, written by `serevon-fixtures audio`.
+_Avoid_: test files
+
+**Synthetic library**:
+A deterministic library of invented tracks of any size, written by `serevon-fixtures library` for performance and import tests. The Import module's `FixtureSource` reads a checked-in library, not this output.
+_Avoid_: fake library, dummy data
+
 ## Equalizer
 
 **Equalizer**:

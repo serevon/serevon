@@ -26,7 +26,7 @@ Please wait 90 days, or until a fix ships if that comes first, before you disclo
 - The library database: corruption, injection or unsafe handling of stored data.
 - Downloaded AutoEq data: unsafe parsing or tampering.
 - The update mechanism: unsigned or tampered updates.
-- Code signing and notarization of releases.
+- Ad-hoc signing of releases and the integrity of downloaded builds.
 
 ## Out of scope
 
