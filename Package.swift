@@ -21,6 +21,8 @@ let package = Package(
         .testTarget(name: "LibraryTests", dependencies: ["Library"]),
         .target(name: "Import"),
         .testTarget(name: "ImportTests", dependencies: ["Import"]),
+        .target(name: "Fixtures"),
+        .testTarget(name: "FixturesTests", dependencies: ["Fixtures"]),
     ],
     swiftLanguageModes: [.v6]
 )
