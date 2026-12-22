@@ -56,6 +56,25 @@ Refs #42
 Signed-off-by: Jane Doe <jane@example.com>
 ```
 
+## Build and test
+
+You need macOS 14 or later and the Command Line Tools: `xcode-select --install`. Xcode is needed only for Instruments.
+
+```sh
+swift build                  # build the package
+swift test                   # run the tests
+scripts/test-build-app.sh    # build the app bundle and verify it
+```
+
+`scripts/build-app.sh` makes the universal, ad-hoc signed app at `build/SEREVON.app`.
+
+Fixture generators make test data. Both write invented data only:
+
+```sh
+swift run serevon-fixtures audio --out <dir>
+swift run serevon-fixtures library --count <n> --seed <s> --out <dir> [--files]
+```
+
 ## Pull requests
 
 - Before every push: `git fetch origin && git rebase origin/main`, run the checks, then `git push --force-with-lease`. Repeat whenever `main` moves.
