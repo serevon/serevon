@@ -8,6 +8,9 @@ let package = Package(
         .library(name: "SerevonKit", targets: ["Playback", "Output", "DSP", "Library", "Import"]),
     ],
     targets: [
+        .target(name: "SEREVONCore"),
+        .executableTarget(name: "SEREVON", dependencies: ["SEREVONCore"]),
+        .testTarget(name: "SEREVONTests", dependencies: ["SEREVONCore"]),
         .target(name: "Playback"),
         .testTarget(name: "PlaybackTests", dependencies: ["Playback"]),
         .target(name: "Output"),
