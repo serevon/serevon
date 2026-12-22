@@ -14,17 +14,10 @@ mkdir -p "$app/Contents/MacOS"
 # One build per arch: a multi-arch swift build needs Xcode. Both land in the same bin path, so copy each out at once.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-# shortcut: the Command Line Tools ship libswiftCompatibility56.a for arm64 only, but SFBAudioEngine force-loads it
-# on x86_64. The shims only back-deploy before macOS 12 (we need 14), so alias the symbol to satisfy the linker;
-# drop this once the CLT ships an x86_64 slice (Xcode already does).
-compat=$(dirname "$(xcrun -f swiftc)")/../lib/swift/macosx/libswiftCompatibility56.a
+# Minimum OS is 14, so skip the back-deployment shims; the CLT ships them arm64-only and x86_64 would not link.
 for arch in arm64 x86_64; do
-  extra=()
-  if [ "$arch" = x86_64 ] && ! lipo -archs "$compat" 2>/dev/null | grep -qw x86_64; then
-    extra=(-Xlinker -alias -Xlinker _main -Xlinker '__swift_FORCE_LOAD_$_swiftCompatibility56')
-  fi
-  swift build -c "$config" --arch "$arch" ${extra[@]+"${extra[@]}"}
-  bin=$(swift build -c "$config" --arch "$arch" --show-bin-path)
+  swift build -c "$config" --arch "$arch" --product SEREVON -Xswiftc -runtime-compatibility-version -Xswiftc none
+  bin=$(swift build -c "$config" --arch "$arch" --product SEREVON -Xswiftc -runtime-compatibility-version -Xswiftc none --show-bin-path)
   cp "$bin/SEREVON" "$tmp/SEREVON-$arch"
 done
 lipo -create "$tmp"/SEREVON-* -output "$app/Contents/MacOS/SEREVON"

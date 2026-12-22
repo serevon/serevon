@@ -7,7 +7,8 @@ import Testing
 /// Built once per test run; every test shares the result.
 private enum Shared {
     static let corpus: Result<[CorpusFile], Error> = Result {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("serevon-corpus-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("serevon-corpus-tests")
+        try? FileManager.default.removeItem(at: dir) // fixed path: each run replaces the last, nothing accumulates
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return try buildCorpus(at: dir)
     }
