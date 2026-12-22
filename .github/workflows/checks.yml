@@ -1,0 +1,47 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: scripts/test-checks.sh
+      - run: scripts/check-adr-index.sh
+      - run: scripts/check-rfc-index.sh
+      - if: github.event_name == 'pull_request'
+        run: scripts/check-dco.sh "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: swift --version | tee .swift-version-ci # hashed into the cache key; hashFiles reads only the workspace
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .build
+          key: build-${{ runner.os }}-${{ hashFiles('.swift-version-ci') }}-${{ hashFiles('Package.swift', 'Package.resolved') }}
+          restore-keys: build-${{ runner.os }}-${{ hashFiles('.swift-version-ci') }}-
+      - run: swift build
+      - run: swift test
+      - run: scripts/test-build-app.sh
+      - if: github.event_name == 'push'
+        run: ditto -c -k --keepParent build/SEREVON.app SEREVON.app.zip
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SEREVON.app
+          path: SEREVON.app.zip
+          retention-days: 14
