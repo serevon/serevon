@@ -1,0 +1,13 @@
+# Personal agent rules
+CLAUDE.local.md
+
+# macOS
+.DS_Store
+
+# Xcode and Swift Package Manager
+DerivedData/
+build/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/

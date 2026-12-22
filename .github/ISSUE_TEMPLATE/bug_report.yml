@@ -1,0 +1,78 @@
+name: Bug report
+description: Something in SEREVON does not work as it should.
+labels: [bug]
+body:
+  - type: checkboxes
+    id: searched
+    attributes:
+      label: Before you file
+      options:
+        - label: I searched open and closed issues.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: "26.2"
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac model and chip
+      placeholder: "MacBook Pro 14-inch, M3 Pro"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SEREVON version or commit
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Output device or DAC model, and connection
+      description: Connection is USB, Bluetooth, built-in or AirPlay.
+      placeholder: "Topping D10s, USB"
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Output mode
+      options:
+        - Shared
+        - Exclusive
+        - Not sure
+  - type: input
+    id: format
+    attributes:
+      label: File format, sample rate and bit depth
+      placeholder: "FLAC, 96 kHz, 24-bit"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Check for secrets and personal paths before you paste.
+      render: shell

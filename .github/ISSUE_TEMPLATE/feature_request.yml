@@ -1,0 +1,41 @@
+name: Feature request
+description: Propose a new feature or a change in behaviour.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        New features need an accepted RFC in [docs/rfc](https://github.com/serevon/serevon/tree/main/docs/rfc) before any code. This issue starts the discussion.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you cannot do today, and why it matters.
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: Proposed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Playback
+        - Output
+        - DSP
+        - Library
+        - Import
+        - Interface
+        - Docs
+        - Infrastructure
+        - Brand
+    validations:
+      required: true
