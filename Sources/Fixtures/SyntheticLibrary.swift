@@ -35,14 +35,14 @@ public func syntheticLibrary(count: Int, seed: UInt64) -> [SyntheticTrack] {
     var rng = SplitMix64(seed: seed)
     let genres = (0..<40).map { "\(word(&rng)) \($0)" } // index suffix keeps all 40 distinct
     let artists = (0..<max(1, count / 60)).map { _ in phrase(&rng, words: 1...2) }
-    let albums = (0..<max(1, count / 12)).map { i in
+    let albums = (0..<(count + 11) / 12).map { i in
         (title: phrase(&rng), artist: artists[i % artists.count], genre: genres[Int.random(in: 0..<40, using: &rng)],
          year: Int.random(in: 1950...2026, using: &rng), compilation: i % 7 == 6)
     }
     var tracks: [SyntheticTrack] = []
     tracks.reserveCapacity(count)
     for i in 0..<count {
-        let a = albums[min(i / 12, albums.count - 1)], n = i % 12 + 1
+        let a = albums[i / 12], n = i % 12 + 1
         let format = CorpusFormat.allCases.randomElement(using: &rng)!
         let (rate, bits): (Int, Int) = lossy.contains(format) ? (44_100, 16)
             : format == .dsf ? (2_822_400, 1)

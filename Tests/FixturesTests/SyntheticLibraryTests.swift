@@ -12,7 +12,13 @@ private func hasScalar(_ s: String, _ test: (Unicode.Scalar) -> Bool) -> Bool { 
     }
 
     @Test func goldenFirstTitle() {
-        #expect(syntheticLibrary(count: 1000, seed: 7)[0].title == "Denquibel")
+        #expect(syntheticLibrary(count: 1000, seed: 7)[0].title == "Chika")
+    }
+
+    @Test func noAlbumRepeatsATrackNumber() {
+        let lib = syntheticLibrary(count: 100, seed: 1) // 100 is not a multiple of 12: the last album is short
+        let keys = lib.map { "\($0.album)|\($0.albumArtist)|\($0.discNumber)|\($0.trackNumber)" }
+        #expect(Set(keys).count == keys.count)
     }
 
     @Test func shape() {
