@@ -23,3 +23,4 @@ stateDiagram-v2
 | RFC | Title | Status | Date |
 |---|---|---|---|
 | [0001](0001-serevon-v1.md) | SEREVON v1 | accepted | 2026-12-22 |
+| [0002](0002-brand.md) | Brand mark and organization page | accepted | 2026-12-22 |
