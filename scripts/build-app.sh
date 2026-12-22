@@ -39,6 +39,18 @@ if [ ${#fws[@]} -gt 0 ]; then
   install_name_tool -add_rpath @executable_path/../Frameworks "$app/Contents/MacOS/SEREVON"
 fi
 
+# Ship each dependency's licence text, one file per dependency (extra files get a suffix). A missing one fails the build.
+lic="$app/Contents/Resources/Licenses"
+mkdir -p "$lic"
+for id in $(grep '"identity"' Package.resolved | sed 's/.*: "\(.*\)".*/\1/'); do
+  dir=$(ls .build/checkouts | grep -ix "$id" || true)
+  files=(.build/checkouts/"$dir"/LICENSE*)
+  [ -n "$dir" ] && [ -f "${files[0]}" ] || { echo "no licence file found for $id in .build/checkouts" >&2; exit 1; }
+  for f in "${files[@]}"; do [ -f "$f" ] && cp "$f" "$lic/$id-$(basename "$f")"; done
+done
+# TagLib is MPL-1.1 or LGPL-2.1; its checkout carries only the MPL text, so ship the LGPL-2.1 text from sndfile.
+cp .build/checkouts/sndfile-binary-xcframework/LICENSE.txt "$lic/cxxtaglib-LGPL-2.1.txt"
+
 # No --options runtime: hardened runtime's library validation rejects ad-hoc-signed frameworks.
 codesign --force --deep --sign - "$app"
 echo "built $app ($config)"

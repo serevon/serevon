@@ -34,6 +34,17 @@ for fw in "$app"/Contents/Frameworks/*.framework; do
 done
 check "embedded frameworks universal" "$bad" "0"
 
+# Every resolved dependency ships its licence text (redistribution in binary form must reproduce the notices).
+lic="$app/Contents/Resources/Licenses"
+check "licence folder exists" "$([ -d "$lic" ] && echo yes)" "yes"
+missing=""
+for id in $(grep '"identity"' Package.resolved | sed 's/.*: "\(.*\)".*/\1/'); do
+  ls "$lic" 2>/dev/null | grep -qi "^$id[.-]" || missing="$missing $id"
+done
+check "licence file for every dependency" "$missing" ""
+nfw=$(ls -d "$app"/Contents/Frameworks/*.framework 2>/dev/null | wc -l | tr -d ' ')
+check "at least one licence per framework plus the static libraries" "$([ "$(ls "$lic" 2>/dev/null | wc -l)" -ge $((nfw + 2)) ] && echo yes)" "yes"
+
 # The app links nothing outside the system, @rpath or @executable_path.
 outside=$(otool -L "$app/Contents/MacOS/SEREVON" | awk '/^\t/ {print $1}' | grep -v -e '^/usr/lib/' -e '^/System/' -e '^@rpath/' -e '^@executable_path/' || true)
 check "links only system and bundled libraries" "$outside" ""
