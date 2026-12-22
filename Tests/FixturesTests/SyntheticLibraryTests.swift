@@ -48,7 +48,7 @@ private func hasScalar(_ s: String, _ test: (Unicode.Scalar) -> Bool) -> Bool { 
             #expect(block.contains { hasScalar($0.title) { $0.properties.isEmojiPresentation } })
             #expect(block.contains { hasScalar($0.title) { (0x0300...0x036F).contains($0.value) } })
             var artistsByAlbum: [String: Set<String>] = [:]
-            for t in block { artistsByAlbum[t.album, default: []].insert(t.albumArtist) }
+            for t in block where !t.albumArtist.isEmpty { artistsByAlbum[t.album, default: []].insert(t.albumArtist) }
             #expect(artistsByAlbum.values.contains { $0.count >= 2 })
         }
     }
