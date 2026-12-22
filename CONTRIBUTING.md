@@ -58,7 +58,7 @@ Signed-off-by: Jane Doe <jane@example.com>
 
 ## Build and test
 
-You need macOS 14 or later and the Command Line Tools: `xcode-select --install`. Xcode is needed only for Instruments.
+You need macOS 14.5 or later and the Command Line Tools 16 or later (Swift 6): `xcode-select --install`. Xcode is needed only for Instruments.
 
 ```sh
 swift build                  # build the package
